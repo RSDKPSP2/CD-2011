@@ -1,4 +1,7 @@
 #include "RetroEngine.hpp"
+#if RETRO_PLATFORM == RETRO_VITA
+#include <sys/stat.h>
+#endif
 
 #if RETRO_PLATFORM == RETRO_WIN && _MSC_VER
 #include <Windows.h>
@@ -95,11 +98,73 @@ bool useSGame = false;
 //}
 //#endif
 
+#if RETRO_PLATFORM == RETRO_VITA
+static void ApplyVitaUserConfig()
+{
+    Engine.devMenu           = false;
+    engineDebugMode          = false;
+    forceUseScripts          = false;
+    forceUseScripts_Config   = forceUseScripts;
+    Engine.startList         = 0;
+    Engine.startStage        = 0;
+    Engine.fastForwardSpeed  = 8;
+    Engine.useHQModes        = true;
+    sprintf(Engine.dataFile, "%s", "Data.rsdk");
+    Engine.startList_Game    = Engine.startList;
+    Engine.startStage_Game   = Engine.startStage;
+    Engine.language          = RETRO_EN;
+    Engine.gameTypeID        = 0;
+    Engine.releaseType       = "Use_Standalone";
+    controlMode              = -1;
+    disableTouchControls     = false;
+    disableFocusPause        = 0;
+    disableFocusPause_Config = disableFocusPause;
+    Engine.startFullScreen   = DEFAULT_FULLSCREEN;
+    Engine.borderless        = false;
+    Engine.vsync             = false;
+    Engine.scalingMode       = 0;
+    Engine.windowScale       = 2;
+    SCREEN_XSIZE             = DEFAULT_SCREEN_XSIZE;
+    SCREEN_XSIZE_CONFIG      = SCREEN_XSIZE;
+    Engine.refreshRate       = 60;
+    Engine.dimLimit          = 300;
+    Engine.dimLimit *= Engine.refreshRate;
+    renderType            = RENDER_SW;
+    Engine.gameRenderType = Engine.gameRenderTypes[renderType];
+
+    inputDevice[INPUT_UP].keyMappings      = SDL_SCANCODE_UP;
+    inputDevice[INPUT_DOWN].keyMappings    = SDL_SCANCODE_DOWN;
+    inputDevice[INPUT_LEFT].keyMappings    = SDL_SCANCODE_LEFT;
+    inputDevice[INPUT_RIGHT].keyMappings   = SDL_SCANCODE_RIGHT;
+    inputDevice[INPUT_BUTTONA].keyMappings = SDL_SCANCODE_Z;
+    inputDevice[INPUT_BUTTONB].keyMappings = SDL_SCANCODE_X;
+    inputDevice[INPUT_BUTTONC].keyMappings = SDL_SCANCODE_C;
+    inputDevice[INPUT_START].keyMappings   = SDL_SCANCODE_RETURN;
+
+    inputDevice[INPUT_UP].contMappings      = SDL_CONTROLLER_BUTTON_DPAD_UP;
+    inputDevice[INPUT_DOWN].contMappings    = SDL_CONTROLLER_BUTTON_DPAD_DOWN;
+    inputDevice[INPUT_LEFT].contMappings    = SDL_CONTROLLER_BUTTON_DPAD_LEFT;
+    inputDevice[INPUT_RIGHT].contMappings   = SDL_CONTROLLER_BUTTON_DPAD_RIGHT;
+    inputDevice[INPUT_BUTTONA].contMappings = SDL_CONTROLLER_BUTTON_A;
+    inputDevice[INPUT_BUTTONB].contMappings = SDL_CONTROLLER_BUTTON_B;
+    inputDevice[INPUT_BUTTONC].contMappings = SDL_CONTROLLER_BUTTON_X;
+    inputDevice[INPUT_START].contMappings   = SDL_CONTROLLER_BUTTON_START;
+
+    LSTICK_DEADZONE   = 0.3f;
+    RSTICK_DEADZONE   = 0.3f;
+    LTRIGGER_DEADZONE = 0.3f;
+    RTRIGGER_DEADZONE = 0.3f;
+}
+#endif
+
 bool ReadSaveRAMData()
 {
     useSGame = false;
     char buffer[0x180];
 
+#if RETRO_PLATFORM == RETRO_VITA
+    sprintf(buffer, "%s/SData.bin", RETRO_SAVEDATA_PATH);
+#else
 #if RETRO_USE_MOD_LOADER
 #if RETRO_PLATFORM == RETRO_UWP
     if (!usingCWD)
@@ -131,6 +196,7 @@ bool ReadSaveRAMData()
     sprintf(buffer, "%s%sSData.bin", gamePath, savePath);
 #endif
 #endif
+#endif
 
 #if !RETRO_USE_ORIGINAL_CODE
 #if RETRO_USE_MOD_LOADER
@@ -145,6 +211,9 @@ bool ReadSaveRAMData()
 
     FileIO *saveFile = fOpen(buffer, "rb");
     if (!saveFile) {
+#if RETRO_PLATFORM == RETRO_VITA
+        sprintf(buffer, "%s/SGame.bin", RETRO_SAVEDATA_PATH);
+#else
 #if RETRO_USE_MOD_LOADER
 #if RETRO_PLATFORM == RETRO_UWP
         if (!usingCWD)
@@ -176,6 +245,7 @@ bool ReadSaveRAMData()
         sprintf(buffer, "%s%sSGame.bin", gamePath, savePath);
 #endif
 #endif
+#endif
 
         saveFile = fOpen(buffer, "rb");
         if (!saveFile)
@@ -191,6 +261,9 @@ bool ReadSaveRAMData()
 bool WriteSaveRAMData()
 {
     char buffer[0x180];
+#if RETRO_PLATFORM == RETRO_VITA
+    sprintf(buffer, "%s/%s", RETRO_SAVEDATA_PATH, useSGame ? "SGame.bin" : "SData.bin");
+#else
     if (!useSGame) {
 #if RETRO_USE_MOD_LOADER
 #if RETRO_PLATFORM == RETRO_UWP
@@ -257,6 +330,7 @@ bool WriteSaveRAMData()
 #endif
 #endif
     }
+#endif
 
     FileIO *saveFile = fOpen(buffer, "wb");
     if (!saveFile)
@@ -282,6 +356,9 @@ void InitUserdata()
 {
     // userdata files are loaded from this directory
     sprintf(gamePath, "%s", BASE_PATH);
+#if RETRO_PLATFORM == RETRO_VITA
+    mkdir(RETRO_SAVEDATA_PATH, 0777);
+#endif
 #if RETRO_USE_MOD_LOADER
     sprintf(modsPath, "%s", BASE_PATH);
 #endif
@@ -710,7 +787,9 @@ void InitUserdata()
     }
 #endif
 
-#if RETRO_PLATFORM == RETRO_UWP
+#if RETRO_PLATFORM == RETRO_VITA
+    sprintf(buffer, "%s/UData.bin", RETRO_SAVEDATA_PATH);
+#elif RETRO_PLATFORM == RETRO_UWP
     if (!usingCWD)
         sprintf(buffer, "%s/Udata.bin", getResourcesPath());
     else
@@ -749,6 +828,9 @@ void InitUserdata()
 
 void WriteSettings()
 {
+#if RETRO_PLATFORM == RETRO_VITA
+    return;
+#endif
     IniParser ini;
 
     ini.SetComment("Dev", "DevMenuComment", "Enable this flag to activate dev menu via the ESC key");
@@ -881,6 +963,9 @@ void WriteSettings()
 void ReadUserdata()
 {
     char buffer[0x200];
+#if RETRO_PLATFORM == RETRO_VITA
+    sprintf(buffer, "%s/UData.bin", RETRO_SAVEDATA_PATH);
+#else
 #if RETRO_USE_MOD_LOADER
 #if RETRO_PLATFORM == RETRO_UWP
     if (!usingCWD)
@@ -912,6 +997,7 @@ void ReadUserdata()
     sprintf(buffer, "%s%sUData.bin", gamePath, savePath);
 #endif
 #endif
+#endif
 
     FileIO *userFile = fOpen(buffer, "rb");
     if (!userFile)
@@ -939,6 +1025,9 @@ void ReadUserdata()
 void WriteUserdata()
 {
     char buffer[0x200];
+#if RETRO_PLATFORM == RETRO_VITA
+    sprintf(buffer, "%s/UData.bin", RETRO_SAVEDATA_PATH);
+#else
 #if RETRO_USE_MOD_LOADER
 #if RETRO_PLATFORM == RETRO_UWP
     if (!usingCWD)
@@ -968,6 +1057,7 @@ void WriteUserdata()
  //   sprintf(buffer, "%s/%sUData.bin", getXDGDataPath().c_str(), savePath);
 #else
     sprintf(buffer, "%s%sUData.bin", gamePath, savePath);
+#endif
 #endif
 #endif
 

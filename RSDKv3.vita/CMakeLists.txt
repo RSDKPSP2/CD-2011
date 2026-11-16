@@ -15,7 +15,7 @@ endif()
 
 ## Define project parameters here
 # Name of the project
-project(RSDKv3)
+project(SonicCD)
 # This line adds Vita helper macros, must go after project definition in order
 # to build Vita specific artifacts (self/vpk).
 include("${VITASDK}/share/vita.cmake" REQUIRED)
@@ -39,8 +39,6 @@ set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d PARENTAL_LEVEL=1")
 # Add any additional include paths here
 include_directories(
   ../dependencies/all/theoraplay
-  ../dependencies/all/tinyxml2
-  /home/user/vitasdk/arm-vita-eabi/include
 )
 
 # Add any additional library paths here
@@ -78,28 +76,35 @@ add_executable(${PROJECT_NAME}
     ../RSDKv3/main.cpp
 )
 
+# Compile defines to disable the origins additions & the mod loader (gotta keep this as authentic as possible!)
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    RETRO_DISABLE_PLUS=0
+    RETRO_USE_MOD_LOADER=0
+)
+
 # Library to link to (drop the -l prefix). This will mostly be stubs.
 target_link_libraries(${PROJECT_NAME}
   SDL2
-  vita2d
   vorbisfile
   vorbis
   ogg
   theora
-  glew
-  tinyxml2
   pthread
-  SceDisplay_stub
-  SceAudio_stub
-  SceCtrl_stub
-  SceSysmodule_stub
   SceGxm_stub
-  SceCommonDialog_stub
+  SceDisplay_stub
+  SceCtrl_stub
   SceAppMgr_stub
+  SceAppUtil_stub
+  SceAudio_stub
+  SceAudioIn_stub
+  SceSysmodule_stub
+  SceIofilemgr_stub
+  SceCommonDialog_stub
   SceTouch_stub
   SceHid_stub
-  SceAudio_stub
   SceMotion_stub
+  ScePower_stub
+  SceProcessmgr_stub
   m
 )
 
@@ -110,8 +115,8 @@ vita_create_self(${PROJECT_NAME}.self ${PROJECT_NAME})
 vita_create_vpk(${PROJECT_NAME}.vpk ${VITA_TITLEID} ${PROJECT_NAME}.self
   VERSION ${VITA_VERSION}
   NAME ${VITA_APP_NAME}
-  # FILE sce_sys/icon0.png sce_sys/icon0.png
-  # FILE sce_sys/livearea/contents/bg.png sce_sys/livearea/contents/bg.png
-  # FILE sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/startup.png
+  FILE sce_sys/icon0.png sce_sys/icon0.png
+  FILE sce_sys/livearea/contents/bg.png sce_sys/livearea/contents/bg.png
+  FILE sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/startup.png
   FILE sce_sys/livearea/contents/template.xml sce_sys/livearea/contents/template.xml
 )

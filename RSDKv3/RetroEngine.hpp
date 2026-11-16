@@ -91,6 +91,7 @@ typedef unsigned int uint;
 
 #if RETRO_PLATFORM == RETRO_VITA
 #define BASE_PATH            "ux0:data/SonicCD/"
+#define RETRO_SAVEDATA_PATH  "ux0:data/SonicCD/saves"
 #define DEFAULT_SCREEN_XSIZE 480
 #define DEFAULT_FULLSCREEN   true
 #elif RETRO_PLATFORM == RETRO_UWP
@@ -125,7 +126,7 @@ typedef unsigned int uint;
 #define RETRO_USING_SDL2 (0)
 #endif
 
-#if RETRO_PLATFORM == RETRO_iOS || RETRO_PLATFORM == RETRO_ANDROID || RETRO_PLATFORM == RETRO_WP7
+#if RETRO_PLATFORM == RETRO_iOS || RETRO_PLATFORM == RETRO_ANDROID || RETRO_PLATFORM == RETRO_WP7 || RETRO_PLATFORM == RETRO_VITA
 #define RETRO_GAMEPLATFORM (RETRO_MOBILE)
 #elif RETRO_PLATFORM == RETRO_UWP
 #define RETRO_GAMEPLATFORM (UAP_GetRetroGamePlatform())
@@ -133,6 +134,9 @@ typedef unsigned int uint;
 #define RETRO_GAMEPLATFORM (RETRO_STANDARD)
 #endif
 
+#if RETRO_PLATFORM == RETRO_VITA
+#define RETRO_USING_OPENGL (0)
+#endif
 #ifndef RETRO_USING_OPENGL
 #define RETRO_USING_OPENGL (1)
 #endif
