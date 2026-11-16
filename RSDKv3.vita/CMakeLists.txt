@@ -25,9 +25,9 @@ include("${VITASDK}/share/vita.cmake" REQUIRED)
 set(VITA_APP_NAME "Sonic CD")
 # Unique ID must be exactly 9 characters. Recommended: XXXXYYYYY where X =
 # unique string of developer and Y = a unique number for this app
-set(VITA_TITLEID  "RSDK00001")
+set(VITA_TITLEID  "NPUB00789")
 # Optional version string to show in LiveArea's more info screen
-set(VITA_VERSION  "1.3.3")
+set(VITA_VERSION  "01.00")
 
 ## Flags and includes for building
 # Note that we make sure not to overwrite previous flags
