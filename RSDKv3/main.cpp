@@ -1,4 +1,5 @@
 #include "RetroEngine.hpp"
+#include "TrophyManager.hpp"
 
 #if !RETRO_USE_ORIGINAL_CODE
 
@@ -55,7 +56,22 @@ int main(int argc, char *argv[])
 #endif
 
     Engine.Init();
+#if RETRO_PLATFORM == RETRO_VITA
+    VitaTrophies.Initialize();
+#endif
+
     Engine.Run();
+
+#if RETRO_PLATFORM == RETRO_VITA
+    for (int i = 0; i < 12; ++i) {
+        if (achievements[i].status != 0)
+            VitaTrophies.UnlockAchievement(i);
+    }
+#endif
+
+#if RETRO_PLATFORM == RETRO_VITA
+    VitaTrophies.Shutdown();
+#endif
 
 #if !RETRO_USE_ORIGINAL_CODE
     if (Engine.consoleEnabled) {

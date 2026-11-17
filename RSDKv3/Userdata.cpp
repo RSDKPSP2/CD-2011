@@ -1,4 +1,5 @@
 #include "RetroEngine.hpp"
+#include "TrophyManager.hpp"
 #if RETRO_PLATFORM == RETRO_VITA
 #include <sys/stat.h>
 #endif
@@ -410,7 +411,7 @@ void InitUserdata()
 //#elif RETRO_PLATFORM == RETRO_LINUX
   //  sprintf(buffer, "%s/settings.ini", getXDGDataPath().c_str());
 #else
-    sprintf(buffer, BASE_PATH "settings.ini");
+    //sprintf(buffer, BASE_PATH "settings.ini");
 #endif
     FileIO *file = fOpen(buffer, "rb");
     IniParser ini;
@@ -1080,10 +1081,17 @@ void AwardAchievement(int id, int status)
     if (id < 0 || id >= ACHIEVEMENT_COUNT)
         return;
 
-    if (status != achievements[id].status)
+    int previousStatus = achievements[id].status;
+
+    if (status != previousStatus)
         PrintLog("Achieved achievement: %s (%d)!", achievements[id].name, status);
 
     achievements[id].status = status;
+
+#if RETRO_PLATFORM == RETRO_VITA
+    if (status != 0 && id < 12)
+        VitaTrophies.UnlockAchievement(id);
+#endif
 
     if (Engine.onlineActive) {
         // Set Achievement online

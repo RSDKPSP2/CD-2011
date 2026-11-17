@@ -71,6 +71,7 @@ add_executable(${PROJECT_NAME}
     ../RSDKv3/Sprite.cpp
     ../RSDKv3/String.cpp
     ../RSDKv3/Text.cpp
+    ../RSDKv3/TrophyManager.cpp
     ../RSDKv3/Userdata.cpp
     ../RSDKv3/Video.cpp
     ../RSDKv3/main.cpp
@@ -100,6 +101,7 @@ target_link_libraries(${PROJECT_NAME}
   SceSysmodule_stub
   SceIofilemgr_stub
   SceCommonDialog_stub
+  SceNpTrophy_stub
   SceTouch_stub
   SceHid_stub
   SceMotion_stub
@@ -116,6 +118,7 @@ vita_create_vpk(${PROJECT_NAME}.vpk ${VITA_TITLEID} ${PROJECT_NAME}.self
   VERSION ${VITA_VERSION}
   NAME ${VITA_APP_NAME}
   FILE sce_sys/icon0.png sce_sys/icon0.png
+  FILE sce_sys/trophy/NPUB00789_00/TROPHY.TRP sce_sys/trophy/NPUB00789_00/TROPHY.TRP
   FILE sce_sys/livearea/contents/bg.png sce_sys/livearea/contents/bg.png
   FILE sce_sys/livearea/contents/startup.png sce_sys/livearea/contents/startup.png
   FILE sce_sys/livearea/contents/template.xml sce_sys/livearea/contents/template.xml
